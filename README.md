@@ -1,12 +1,13 @@
 # Install flux on ARO
 
+# Setup Github
+[Create Github token](https://github.com/settings/tokens)
+[Create repo](https://github.com/new)
+
 # Setup Github envs
     GITHUB_USER="Scorpiion"
     GITHUB_TOKEN="XXXX"
-    GITHUB_REPO="flux-on-aro"
-
-# Create new Github repo
-[Create repo on Github](https://github.com/new)
+    GITHUB_REPO="aro-with-flux"
 
 # Init repo
     mkdir -p ${GITHUB_REPO}
