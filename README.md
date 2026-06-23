@@ -1,80 +1,80 @@
 # Install flux on ARO
 
 # Setup Github envs
-GITHUB_USER="Scorpiion"
-GITHUB_TOKEN="XXXX"
-GITHUB_REPO="flux-on-aro"
+    GITHUB_USER="Scorpiion"
+    GITHUB_TOKEN="XXXX"
+    GITHUB_REPO="flux-on-aro"
 
 # Create new Github repo
-(Create repo)[https://github.com/new]
+[Create repo on Github](https://github.com/new)
 
 # Init repo
-mkdir -p ${GITHUB_REPO}
-cd ${GITHUB_REPO}
-echo "# Flux on ARO" >> README.md
-git init
-git add README.md
-git commit -m "First commit"
-git branch -M main
-git remote add origin git@github.com:${GITHUB_USER}/${GITHUB_REPO}.git
-git push -u origin main
+    mkdir -p ${GITHUB_REPO}
+    cd ${GITHUB_REPO}
+    echo "# Flux on ARO" >> README.md
+    git init
+    git add README.md
+    git commit -m "First commit"
+    git branch -M main
+    git remote add origin git@github.com:${GITHUB_USER}/${GITHUB_REPO}.git
+    git push -u origin main
 
 # Setup flux bootstrap files
-mkdir -p clusters/aro-flux/flux-system
-touch clusters/aro-flux/flux-system/gotk-components.yaml clusters/aro-flux/flux-system/gotk-sync.yaml clusters/aro-flux/flux-system/kustomization.yaml
+    mkdir -p clusters/aro-flux/flux-system
+    touch clusters/aro-flux/flux-system/gotk-components.yaml clusters/aro-flux/flux-system/gotk-sync.yaml clusters/aro-flux/flux-system/kustomization.yaml
 
 # Download scc.yaml
-curl -o clusters/aro-flux/flux-system/scc.yaml https://raw.githubusercontent.com/fluxcd/flux2/main/manifests/openshift/scc.yaml
+    curl -o clusters/aro-flux/flux-system/scc.yaml https://raw.githubusercontent.com/fluxcd/flux2/main/manifests/openshift/scc.yaml
 
 # Add OpenShift flux patch
-cat << 'EOF' > clusters/aro-flux/flux-system/kustomization.yaml
-apiVersion: kustomize.config.k8s.io/v1beta1
-kind: Kustomization
-resources:
-  - gotk-components.yaml
-  - gotk-sync.yaml
-  - scc.yaml
-patches:
-  - patch: |
-      apiVersion: apps/v1
-      kind: Deployment
-      metadata:
-        name: all
-      spec:
-        template:
+    cat << 'EOF' > clusters/aro-flux/flux-system/kustomization.yaml
+    apiVersion: kustomize.config.k8s.io/v1beta1
+    kind: Kustomization
+    resources:
+      - gotk-components.yaml
+      - gotk-sync.yaml
+      - scc.yaml
+    patches:
+      - patch: |
+          apiVersion: apps/v1
+          kind: Deployment
+          metadata:
+            name: all
           spec:
-            securityContext:
-              $patch: delete
-            containers:
-              - name: manager
+            template:
+              spec:
                 securityContext:
-                  runAsUser: 65534
-                  seccompProfile:
-                    $patch: delete
-    target:
-      kind: Deployment
-      labelSelector: app.kubernetes.io/part-of=flux
-  - patch: |-
-      - op: remove
-        path: /metadata/labels/pod-security.kubernetes.io~1warn
-      - op: remove
-        path: /metadata/labels/pod-security.kubernetes.io~1warn-version
-    target:
-      kind: Namespace
-      labelSelector: app.kubernetes.io/part-of=flux
+                  $patch: delete
+                containers:
+                  - name: manager
+                    securityContext:
+                      runAsUser: 65534
+                      seccompProfile:
+                        $patch: delete
+        target:
+          kind: Deployment
+          labelSelector: app.kubernetes.io/part-of=flux
+      - patch: |-
+          - op: remove
+            path: /metadata/labels/pod-security.kubernetes.io~1warn
+          - op: remove
+            path: /metadata/labels/pod-security.kubernetes.io~1warn-version
+        target:
+          kind: Namespace
+          labelSelector: app.kubernetes.io/part-of=flux
 
-EOF
+    EOF
 
 # Save and push
-git add -A
-git commit -am "Init flux"
-git push
+    git add -A
+    git commit -am "Init flux"
+    git push
 
 # Bootstrap flux
-flux bootstrap github \
-  --owner=$GITHUB_USER \
-  --repository=${GITHUB_REPO} \
-  --branch=main \
-  --path=./clusters/aro-flux \
-  --personal
+    flux bootstrap github \
+      --owner=$GITHUB_USER \
+      --repository=${GITHUB_REPO} \
+      --branch=main \
+      --path=./clusters/aro-flux \
+      --personal
 
