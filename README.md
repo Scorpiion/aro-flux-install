@@ -79,3 +79,6 @@
       --path=./clusters/aro-flux \
       --personal
 
+# Continue with flux tutorial
+
+[Continue here](https://fluxcd.io/flux/get-started/#add-podinfo-repository-to-flux), remember to update the cluster paths to match your own. 
